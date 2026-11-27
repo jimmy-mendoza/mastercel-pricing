@@ -33,6 +33,11 @@ public class GlobalExceptionHandler {
         return construir(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<ErrorResponse> manejarNoAutorizado(UnauthorizedException ex){
+        return construir(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
     private ResponseEntity<ErrorResponse> construir(HttpStatus status, String mensaje) {
         ErrorResponse body = new ErrorResponse(status.value(),mensaje, LocalDateTime.now());
         return ResponseEntity.status(status).body(body);

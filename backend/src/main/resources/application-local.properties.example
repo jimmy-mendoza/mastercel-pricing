@@ -4,3 +4,6 @@ spring.datasource.password=TU_CONTRASEÑA
 
 app.jwt.secret=UNA_CLAVE_LARGA_Y_ALEATORIA_DE_AL_MENOS_32_CARACTERES
 app.jwt.expiration-minutes=480
+
+app.admin.username=admin
+app.admin.password=CONTRASEÑA_DEL_ADMINISTRADOR
