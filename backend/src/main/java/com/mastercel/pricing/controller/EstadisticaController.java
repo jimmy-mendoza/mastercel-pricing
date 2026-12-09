@@ -7,7 +7,6 @@ import com.mastercel.pricing.dto.EstadisticaResponse;
 import com.mastercel.pricing.enums.TipoConsulta;
 import com.mastercel.pricing.service.EstadisticaService;
 
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
