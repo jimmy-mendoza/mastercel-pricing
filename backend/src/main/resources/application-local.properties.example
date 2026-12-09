@@ -1,0 +1,9 @@
+spring.datasource.url=jdbc:mysql://localhost:3306/mastercel-pricing?useSSL=false&serverTimezone=America/Guatemala&allowPublicKeyRetrieval=true
+spring.datasource.username=TU_USUARIO
+spring.datasource.password=TU_CONTRASEÑA
+
+app.jwt.secret=UNA_CLAVE_LARGA_Y_ALEATORIA_DE_AL_MENOS_32_CARACTERES
+app.jwt.expiration-minutes=480
+
+app.admin.username=admin
+app.admin.password=CONTRASEÑA_DEL_ADMINISTRADOR
