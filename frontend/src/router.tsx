@@ -1,5 +1,5 @@
 import { createBrowserRouter } from 'react-router'
-import App from './App'
+import App from '@/App'
 import Estadisticas from './pages/Estadisticas'
 import Historial from './pages/Historial'
 import Home from './pages/Home'
