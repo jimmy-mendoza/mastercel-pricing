@@ -13,3 +13,13 @@ Thumbs.db
 
 # Logs
 *.logout/
+
+# Respaldos de la base de datos: nunca subir datos
+*.sql
+!docs/schema.sql
+respaldo*
+
+# Respaldos de la base de datos: nunca subir datos
+*.sql
+!docs/schema.sql
+respaldo*
