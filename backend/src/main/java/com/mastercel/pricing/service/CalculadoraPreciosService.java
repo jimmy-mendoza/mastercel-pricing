@@ -3,6 +3,7 @@ package com.mastercel.pricing.service;
 import com.mastercel.pricing.dto.PreciosCalculados;
 import com.mastercel.pricing.entity.ConfiguracionPrecios;
 import com.mastercel.pricing.enums.TipoConsulta;
+import com.mastercel.pricing.exception.NotFoundException;
 import com.mastercel.pricing.repository.ConfiguracionPreciosRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,8 +24,9 @@ public class CalculadoraPreciosService {
 
     @Transactional(readOnly = true)
     public PreciosCalculados calcular(TipoConsulta tipo,BigDecimal costo) {
-        ConfiguracionPrecios tramo = configuracionPreciosRepository.buscarTramo(tipo,costo)
-                .orElseThrow(() -> new RuntimeException("No hay configuración de precios para " + tipo + "con costo "+ costo));
+        ConfiguracionPrecios tramo = configuracionPreciosRepository.buscarTramo(tipo, costo)
+                .orElseThrow(() -> new NotFoundException(
+                        "No hay configuración de precios para " + tipo + " con costo " + costo));
 
         return new PreciosCalculados(
                 aplicar(costo, tramo.getPorcentajeClienteGarantia()),
