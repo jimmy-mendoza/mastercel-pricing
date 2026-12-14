@@ -1,8 +1,9 @@
-import { useState } from "react"
-import { NavLink, Outlet } from "react-router"
-import { Menu, UserRound, X } from "lucide-react"
-import logo from "@/assets/mastercel-logo-recortado.png"
-import { Button } from "@/components/ui/button"
+import { useState } from "react";
+import { NavLink, Outlet } from "react-router";
+import { Menu, UserRound, X } from "lucide-react";
+import logo from "@/assets/mastercel-logo-recortado.png";
+import { Button } from "@/components/ui/button";
+import LoginModal from "@/components/LoginModal";
 
 const enlaces = [
   { to: "/pantallas", texto: "Pantallas" },
@@ -10,10 +11,11 @@ const enlaces = [
   { to: "/proveedores", texto: "Proveedores" },
   { to: "/historial", texto: "Historial" },
   { to: "/estadisticas", texto: "Estadísticas" },
-]
+];
 
 export default function App() {
-  const [menuAbierto, setMenuAbierto] = useState(false)
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const [loginAbierto, setLoginAbierto] = useState(false);
 
   return (
     <div className="min-h-screen bg-background">
@@ -54,13 +56,18 @@ export default function App() {
           {/* Botón de sesión: escritorio */}
           <Button
             size="lg"
+            onClick={() => setLoginAbierto(true)}
             className="hidden bg-black text-white hover:bg-black/80 md:inline-flex"
           >
             Iniciar sesión
           </Button>
 
           {/* Ícono de usuario: celular */}
-          <button className="text-white md:hidden" aria-label="Iniciar sesión">
+          <button
+            className="text-white md:hidden"
+            onClick={() => setLoginAbierto(true)}
+            aria-label="Iniciar sesión"
+          >
             <UserRound className="size-7" />
           </button>
         </nav>
@@ -86,7 +93,9 @@ export default function App() {
                   onClick={() => setMenuAbierto(false)}
                   className={({ isActive }) =>
                     "block rounded-xl px-5 py-4 text-xl font-medium " +
-                    (isActive ? "bg-accent text-primary" : "bg-primary text-white")
+                    (isActive
+                      ? "bg-accent text-primary"
+                      : "bg-primary text-white")
                   }
                 >
                   {enlace.texto}
@@ -100,6 +109,7 @@ export default function App() {
       <main className="mx-auto max-w-6xl p-4">
         <Outlet />
       </main>
+      <LoginModal abierto={loginAbierto} onCambiarAbierto={setLoginAbierto} />
     </div>
-  )
+  );
 }
