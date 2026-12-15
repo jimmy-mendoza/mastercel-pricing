@@ -1,30 +1,67 @@
-import { useState } from "react"
+import { useState } from "react";
+import axios from "axios";
+import { Eye, EyeOff } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Button } from "@/components/ui/button"
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
+import { api } from "@/lib/api";
+import { guardarSesion, limpiarSesion } from "@/lib/auth";
 
 type Props = {
-  abierto: boolean
-  onCambiarAbierto: (abierto: boolean) => void
-}
+  abierto: boolean;
+  onCambiarAbierto: (abierto: boolean) => void;
+};
+
+type RespuestaLogin = {
+  token: string;
+  username: string;
+  rol: string;
+};
 
 export default function LoginModal({ abierto, onCambiarAbierto }: Props) {
-  const [username, setUsername] = useState("")
-  const [password, setPassword] = useState("")
-  const [mantener, setMantener] = useState(false)
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [mantener, setMantener] = useState(false);
+  const [error, setError] = useState("");
+  const [cargando, setCargando] = useState(false);
+  const [verPassword, setVerPassword] = useState(false);
 
-  function manejarEnvio(e: React.FormEvent) {
-    e.preventDefault()
-    // Por ahora solo probamos el formulario (la contraseña nunca se imprime)
-    console.log({ username, mantener })
+  async function manejarEnvio(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setCargando(true);
+    // Importante: quitamos cualquier token viejo antes de pedir uno nuevo
+    limpiarSesion();
+
+    try {
+      const { data } = await api.post<RespuestaLogin>("/api/auth/login", {
+        username,
+        password,
+      });
+      guardarSesion(
+        { token: data.token, username: data.username, rol: data.rol },
+        mantener,
+      );
+      setPassword("");
+      setVerPassword(false);
+      onCambiarAbierto(false);
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 401) {
+        setError("Usuario o contraseña incorrectos");
+      } else {
+        setError("No se pudo conectar con el servidor");
+      }
+    } finally {
+      setCargando(false);
+    }
   }
 
   return (
@@ -53,14 +90,30 @@ export default function LoginModal({ abierto, onCambiarAbierto }: Props) {
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="password">Contraseña</Label>
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              className="h-11 rounded-full px-4"
-            />
+            <div className="relative">
+              <Input
+                id="password"
+                type={verPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                className="h-11 rounded-full px-4 pr-12"
+              />
+              <button
+                type="button"
+                onClick={() => setVerPassword(!verPassword)}
+                aria-label={
+                  verPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+                }
+                className="absolute inset-y-0 right-4 flex items-center text-muted-foreground hover:text-foreground"
+              >
+                {verPassword ? (
+                  <EyeOff className="size-5" />
+                ) : (
+                  <Eye className="size-5" />
+                )}
+              </button>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
@@ -72,11 +125,21 @@ export default function LoginModal({ abierto, onCambiarAbierto }: Props) {
             <Label htmlFor="mantener">Mantener sesión iniciada</Label>
           </div>
 
-          <Button type="submit" className="h-11 w-full rounded-full text-base">
-            Ingresar
+          {error && (
+            <p className="text-center text-sm font-medium text-destructive">
+              {error}
+            </p>
+          )}
+
+          <Button
+            type="submit"
+            disabled={cargando}
+            className="h-11 w-full rounded-full text-base"
+          >
+            {cargando ? "Ingresando..." : "Ingresar"}
           </Button>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
