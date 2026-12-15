@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router";
-import { Menu, UserRound, X } from "lucide-react";
+import { LogOut, Menu, UserRound, X } from "lucide-react";
 import logo from "@/assets/mastercel-logo-recortado.png";
 import { Button } from "@/components/ui/button";
 import LoginModal from "@/components/LoginModal";
+import { useAuth } from "@/context/auth-context";
 
 const enlaces = [
   { to: "/pantallas", texto: "Pantallas" },
@@ -16,6 +17,7 @@ const enlaces = [
 export default function App() {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [loginAbierto, setLoginAbierto] = useState(false);
+  const { sesion, cerrarSesion } = useAuth();
 
   return (
     <div className="min-h-screen bg-background">
@@ -53,22 +55,41 @@ export default function App() {
             ))}
           </ul>
 
-          {/* Botón de sesión: escritorio */}
-          <Button
-            size="lg"
-            onClick={() => setLoginAbierto(true)}
-            className="hidden bg-black text-white hover:bg-black/80 md:inline-flex"
-          >
-            Iniciar sesión
-          </Button>
+          {/* Sesión: escritorio */}
+          {sesion ? (
+            <div className="hidden items-center gap-3 md:flex">
+              <span className="text-sm font-medium text-white">
+                {sesion.username}
+              </span>
+              <Button
+                size="lg"
+                onClick={cerrarSesion}
+                className="bg-black text-white hover:bg-black/80"
+              >
+                Cerrar sesión
+              </Button>
+            </div>
+          ) : (
+            <Button
+              size="lg"
+              onClick={() => setLoginAbierto(true)}
+              className="hidden bg-black text-white hover:bg-black/80 md:inline-flex"
+            >
+              Iniciar sesión
+            </Button>
+          )}
 
-          {/* Ícono de usuario: celular */}
+          {/* Sesión: celular */}
           <button
             className="text-white md:hidden"
-            onClick={() => setLoginAbierto(true)}
-            aria-label="Iniciar sesión"
+            onClick={() => (sesion ? cerrarSesion() : setLoginAbierto(true))}
+            aria-label={sesion ? "Cerrar sesión" : "Iniciar sesión"}
           >
-            <UserRound className="size-7" />
+            {sesion ? (
+              <LogOut className="size-7" />
+            ) : (
+              <UserRound className="size-7" />
+            )}
           </button>
         </nav>
       </header>

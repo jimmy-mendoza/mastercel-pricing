@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
-import { guardarSesion, limpiarSesion } from "@/lib/auth";
+import { useAuth } from "@/context/auth-context";
 
 type Props = {
   abierto: boolean;
@@ -33,20 +33,21 @@ export default function LoginModal({ abierto, onCambiarAbierto }: Props) {
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
   const [verPassword, setVerPassword] = useState(false);
+  const { iniciarSesion, cerrarSesion } = useAuth();
 
   async function manejarEnvio(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setCargando(true);
     // Importante: quitamos cualquier token viejo antes de pedir uno nuevo
-    limpiarSesion();
+    cerrarSesion();
 
     try {
       const { data } = await api.post<RespuestaLogin>("/api/auth/login", {
         username,
         password,
       });
-      guardarSesion(
+      iniciarSesion(
         { token: data.token, username: data.username, rol: data.rol },
         mantener,
       );
@@ -142,4 +143,4 @@ export default function LoginModal({ abierto, onCambiarAbierto }: Props) {
       </DialogContent>
     </Dialog>
   );
-}
+} 
