@@ -128,3 +128,41 @@
     @apply font-sans;
     }
 }
+/* Paleta MasterCel: sobrescribe los valores de shadcn de arriba */
+:root {
+  --background: #e8e8e8;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+  --primary: #0a2455;
+  --primary-foreground: #ffffff;
+  --secondary: #d9d9d9;
+  --secondary-foreground: #0a2455;
+  --muted: #d9d9d9;
+  --muted-foreground: #5b6472;
+  --accent: #a9b8d8;
+  --accent-foreground: #0a2455;
+  --destructive: #e02020;
+  --border: #b8bcc4;
+  --input: #8a8f99;
+  --ring: #3560af;
+  --radius: 0.75rem;
+
+  --brand: #3560af;
+  --brand-foreground: #ffffff;
+  --success: #245c21;
+  --success-foreground: #ffffff;
+  --warning: #9a8029;
+  --warning-foreground: #ffffff;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+}
