@@ -25,11 +25,24 @@ public class ProveedorService {
     @Transactional
     public ProveedorResponse crear (ProveedorRequest request) {
         String nombre = request.nombre().trim();
+        String ubicacion = request.ubicacion().trim();
 
-        if(proveedoresRepository.contarPorNombre(nombre) > 0) {
-            throw new ConflictException("Ya existe un proveedor con este nombre: " + nombre );
+        // 1. Si ya existe uno ACTIVO con ese nombre, es un duplicado real
+        //    (existsByNombreIgnoreCase respeta @SQLRestriction: solo ve activos)
+        if (proveedoresRepository.existsByNombreIgnoreCase(nombre)) {
+            throw new ConflictException("Ya existe un proveedor con este nombre: " + nombre);
         }
 
+        // 2. Si existe uno BORRADO con ese nombre, lo reactivamos
+        //    (la tabla tiene UNIQUE en nombre, no podemos insertar otro igual)
+        int reactivados = proveedoresRepository.reactivarPorNombre(nombre, ubicacion);
+        if (reactivados > 0) {
+            Proveedores reactivado = proveedoresRepository.findByNombreIgnoreCase(nombre)
+                    .orElseThrow(() -> new NotFoundException("Proveedor no encontrado: " + nombre));
+            return proveedorMapper.toResponse(reactivado);
+        }
+
+        // 3. No existía: se crea normalmente
         Proveedores guardado = proveedoresRepository.save(proveedorMapper.toEntity(request));
         return proveedorMapper.toResponse(guardado);
     }
@@ -67,7 +80,7 @@ public class ProveedorService {
         Proveedores proveedor = buscarPorId(id);
 
         if(consultasRepository.existsByProveedorId(id)){
-            throw new NotFoundException("No se puede eliminar el proveedor porque tiene consultas registradas");
+            throw new ConflictException("No se puede eliminar el proveedor porque tiene consultas registradas");
         }
 
         proveedoresRepository.delete(proveedor);
