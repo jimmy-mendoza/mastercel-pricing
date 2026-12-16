@@ -16,8 +16,8 @@ const enlaces = [
 
 export default function App() {
   const [menuAbierto, setMenuAbierto] = useState(false);
-  const [loginAbierto, setLoginAbierto] = useState(false);
-  const { sesion, cerrarSesion } = useAuth();
+  const { sesion, cerrarSesion, loginAbierto, abrirLogin, cerrarLogin } =
+    useAuth();
 
   return (
     <div className="min-h-screen bg-background">
@@ -72,7 +72,7 @@ export default function App() {
           ) : (
             <Button
               size="lg"
-              onClick={() => setLoginAbierto(true)}
+              onClick={() => abrirLogin()}
               className="hidden bg-black text-white hover:bg-black/80 md:inline-flex"
             >
               Iniciar sesión
@@ -82,7 +82,7 @@ export default function App() {
           {/* Sesión: celular */}
           <button
             className="text-white md:hidden"
-            onClick={() => (sesion ? cerrarSesion() : setLoginAbierto(true))}
+            onClick={() => (sesion ? cerrarSesion() : abrirLogin())}
             aria-label={sesion ? "Cerrar sesión" : "Iniciar sesión"}
           >
             {sesion ? (
@@ -130,7 +130,10 @@ export default function App() {
       <main className="mx-auto max-w-6xl p-4">
         <Outlet />
       </main>
-      <LoginModal abierto={loginAbierto} onCambiarAbierto={setLoginAbierto} />
+      <LoginModal
+        abierto={loginAbierto}
+        onCambiarAbierto={(abierto) => (abierto ? abrirLogin() : cerrarLogin())}
+      />
     </div>
   );
 }

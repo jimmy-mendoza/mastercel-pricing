@@ -1,5 +1,6 @@
 import { useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router";
 import { Eye, EyeOff } from "lucide-react";
 import {
   Dialog,
@@ -33,7 +34,8 @@ export default function LoginModal({ abierto, onCambiarAbierto }: Props) {
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
   const [verPassword, setVerPassword] = useState(false);
-  const { iniciarSesion, cerrarSesion } = useAuth();
+  const { iniciarSesion, cerrarSesion, destinoLogin } = useAuth();
+  const navigate = useNavigate();
 
   async function manejarEnvio(e: React.FormEvent) {
     e.preventDefault();
@@ -53,7 +55,10 @@ export default function LoginModal({ abierto, onCambiarAbierto }: Props) {
       );
       setPassword("");
       setVerPassword(false);
+      // Guardamos el destino ANTES de cerrar, porque al cerrar se borra
+      const destino = destinoLogin;
       onCambiarAbierto(false);
+      if (destino) navigate(destino);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 401) {
         setError("Usuario o contraseña incorrectos");
@@ -143,4 +148,4 @@ export default function LoginModal({ abierto, onCambiarAbierto }: Props) {
       </DialogContent>
     </Dialog>
   );
-} 
+}
